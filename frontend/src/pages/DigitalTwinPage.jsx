@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, Flame, ShieldAlert, Cpu, Heart, CheckCircle2, AlertTriangle, X, RefreshCw } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
+import { api } from '../utils/api';
 
 const DigitalTwinPage = ({ isEmergency = false, toggleEmergency }) => {
   const [heatmapMode, setHeatmapMode] = useState(false);
@@ -71,9 +72,8 @@ const DigitalTwinPage = ({ isEmergency = false, toggleEmergency }) => {
   // Fetch telemetry to bind real state
   const fetchLiveTelemetry = async () => {
     try {
-      const res = await fetch('http://localhost:5001/api/telemetry/current');
-      if (res.ok) {
-        const data = await res.json();
+      const data = await api.getTelemetryCurrent();
+      if (data) {
         setTelemetryData(data);
       }
     } catch (err) {

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Mic, Sparkles, Brain, RefreshCw, ChevronRight, MicOff, MessageSquare } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
+import { api } from '../utils/api';
 
 const AssistantPage = ({ role = 'operator' }) => {
   const [query, setQuery] = useState('');
@@ -36,17 +37,13 @@ const AssistantPage = ({ role = 'operator' }) => {
     setIsTyping(true);
 
     try {
-      const res = await fetch('http://localhost:5001/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: text, role })
-      });
-      const data = await res.json();
+      const apiKey = localStorage.getItem('neuropanel_gemini_key') || '';
+      const data = await api.sendChat(text, apiKey);
       
       // AI response
       setMessages(prev => [...prev, {
         sender: 'ai',
-        text: data.reply,
+        text: data.response || data.reply,
         timestamp: new Date()
       }]);
     } catch (err) {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Activity, ShieldCheck, Zap, ShieldAlert, Cpu, BarChart3, TrendingUp, Calendar } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
+import { api } from '../utils/api';
 
 const AnalyticsPage = () => {
   const [summary, setSummary] = useState(null);
@@ -11,12 +12,12 @@ const AnalyticsPage = () => {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const res = await fetch('http://localhost:5001/api/analytics/summary');
-        const data = await res.json();
+        const data = await api.getAnalyticsSummary();
         setSummary(data);
         setLoading(false);
       } catch (err) {
         console.error("Error fetching analytics:", err);
+        setLoading(false);
       }
     };
     fetchAnalytics();

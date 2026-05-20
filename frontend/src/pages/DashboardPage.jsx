@@ -3,6 +3,7 @@ import { Activity, ShieldAlert, Cpu, Zap, Thermometer, Wind, RefreshCw, AlertOct
 import GlassCard from '../components/GlassCard';
 import AlertBanner from '../components/AlertBanner';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { api } from '../utils/api';
 
 const DashboardPage = ({ role = 'operator', isEmergency, toggleEmergency }) => {
   const [selectedMachine, setSelectedMachine] = useState('turbine_t100');
@@ -15,8 +16,7 @@ const DashboardPage = ({ role = 'operator', isEmergency, toggleEmergency }) => {
   const fetchData = async () => {
     try {
       // 1. Fetch History for Recharts
-      const historyRes = await fetch(`http://localhost:5001/api/telemetry/history/${selectedMachine}`);
-      const historyData = await historyRes.json();
+      const historyData = await api.getTelemetryHistory(selectedMachine);
       
       // Clean timestamps for XAxis display (just show seconds)
       const formattedHistory = historyData.map(pt => ({
@@ -26,18 +26,17 @@ const DashboardPage = ({ role = 'operator', isEmergency, toggleEmergency }) => {
       setTelemetry(formattedHistory);
 
       // 2. Fetch current points for all machines
-      const currentRes = await fetch('http://localhost:5001/api/telemetry/current');
-      const currentData = await currentRes.json();
+      const currentData = await api.getTelemetryCurrent();
       setCurrentPoints(currentData);
 
       // 3. Fetch active alerts
-      const alertsRes = await fetch('http://localhost:5001/api/alerts');
-      const alertsData = await alertsRes.json();
+      const alertsData = await api.getAlerts();
       setAlerts(alertsData);
 
       setLoading(false);
     } catch (err) {
       console.error("Error fetching telemetry data:", err);
+      setLoading(false);
     }
   };
 
@@ -51,10 +50,8 @@ const DashboardPage = ({ role = 'operator', isEmergency, toggleEmergency }) => {
   // Acknowledge alert helper
   const handleAcknowledge = async (alertId) => {
     try {
-      const res = await fetch(`http://localhost:5001/api/alerts/acknowledge/${alertId}`, {
-        method: 'POST'
-      });
-      if (res.ok) {
+      const res = await api.acknowledgeAlert(alertId);
+      if (res) {
         // Optimistic state update
         setAlerts(prev => prev.filter(a => a._id !== alertId));
       }
@@ -66,12 +63,7 @@ const DashboardPage = ({ role = 'operator', isEmergency, toggleEmergency }) => {
   // Trigger simulated emergency mode
   const handleToggleEmergency = async () => {
     try {
-      const res = await fetch('http://localhost:5001/api/emergency/toggle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enable: !isEmergency })
-      });
-      const data = await res.json();
+      const data = await api.toggleEmergency(!isEmergency);
       toggleEmergency(data.emergency_mode);
     } catch (err) {
       console.error("Error toggling emergency mode:", err);

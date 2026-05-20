@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Cpu, Layout, Sparkles, CheckSquare, Square, RefreshCw, Layers, Check } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
 import { ResponsiveContainer, LineChart, Line } from 'recharts';
+import { api } from '../utils/api';
 
 const HMIGeneratorPage = () => {
   const [machineName, setMachineName] = useState('Hydraulic Pump H-200');
@@ -33,16 +34,8 @@ const HMIGeneratorPage = () => {
     setGenerating(true);
 
     try {
-      const res = await fetch('http://localhost:5001/api/hmi/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          machine_name: machineName,
-          machine_type: machineType,
-          sensors: selectedSensors
-        })
-      });
-      const data = await res.json();
+      const apiKey = localStorage.getItem('neuropanel_gemini_key') || '';
+      const data = await api.generateHMI(machineName, selectedSensors, apiKey);
       setGeneratedLayout(data.layout);
     } catch (err) {
       console.error("Error generating HMI layout:", err);

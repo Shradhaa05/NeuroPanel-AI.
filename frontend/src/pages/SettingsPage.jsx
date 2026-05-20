@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserCheck, Shield, Key, Bell, Volume2, Sliders, RefreshCw, CheckCircle2 } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
+import { api } from '../utils/api';
 
 const SettingsPage = ({ role = 'operator', onChangeRole }) => {
   const [apiKey, setApiKey] = useState('');
@@ -19,13 +20,9 @@ const SettingsPage = ({ role = 'operator', onChangeRole }) => {
     setUpdateMessage('');
 
     try {
-      const res = await fetch('http://localhost:5001/api/settings/update-key', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ api_key: apiKey })
-      });
-      const data = await res.json();
+      const data = await api.updateApiKey(apiKey);
       if (data.success) {
+        localStorage.setItem('neuropanel_gemini_key', apiKey);
         setUpdateMessage("Gemini key saved successfully.");
         setApiKey('');
       } else {

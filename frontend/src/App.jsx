@@ -10,6 +10,7 @@ import AnalyticsPage from './pages/AnalyticsPage';
 import HMIGeneratorPage from './pages/HMIGeneratorPage';
 import SettingsPage from './pages/SettingsPage';
 import DigitalTwinPage from './pages/DigitalTwinPage';
+import { api } from './utils/api';
 
 function App() {
   const [activePage, setActivePage] = useState('landing');
@@ -19,13 +20,8 @@ function App() {
 
   // Poll emergency status from Flask backend
   const checkEmergencyStatus = async () => {
-    try {
-      const res = await fetch('http://localhost:5001/api/emergency/status');
-      const data = await res.json();
-      setIsEmergency(data.emergency_mode);
-    } catch (err) {
-      console.warn("Backend API not reachable. Operating in local mode.");
-    }
+    const data = await api.getEmergencyStatus();
+    setIsEmergency(data.emergency_mode);
   };
 
   useEffect(() => {
