@@ -1,0 +1,24 @@
+# Virtual environments
+venv/
+ENV/
+env/
+.env
+
+# Python compilation files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Node dependencies and build folders
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Fallback local JSON database storage
+backend/db/data/
